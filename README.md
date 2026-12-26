@@ -25,7 +25,7 @@ A comprehensive PHP-based Visitor Management System designed to manage visitor r
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/Ashishkumar0002/VisitorManagementSystem.git VMS
    cd VMS
    ```
 
