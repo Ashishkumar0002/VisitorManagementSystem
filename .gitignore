@@ -1,0 +1,13 @@
+# Runtime visitor uploads — never commit personal data
+/uploads/docs/*
+/uploads/id/*
+/uploads/photos/*
+
+# Generated visitor QR codes
+/assets/qrcodes/*
+
+# Keep the repository's empty-directory placeholders
+!/uploads/docs/tmp
+!/uploads/id/tmp
+!/uploads/photos/tmp
+!/assets/qrcodes/tmp
