@@ -1,4 +1,3 @@
-# VisitorManagementSystem
 # Visitor Management System (VMS)
 
 A comprehensive PHP-based Visitor Management System designed to manage visitor registrations, check-ins, check-outs, and generate reports with QR code functionality.
@@ -52,7 +51,7 @@ A comprehensive PHP-based Visitor Management System designed to manage visitor r
      ```
 
 5. **Access the Application**
-   - Open your browser and navigate to: `http://localhost/VMS/`
+   - Open your browser and navigate to: `http://localhost/VMS/public/login.php`
    - Default login credentials (update after first login):
      - Username: `admin`
      - Password: `admin`
@@ -61,32 +60,34 @@ A comprehensive PHP-based Visitor Management System designed to manage visitor r
 
 ```
 VMS/
-├── src/                      # Core application files
-│   ├── auth.php             # Authentication functions
-│   ├── header.php           # Common header template
+├── src/
+│   ├── auth.php
+│   └── header.php
+├── public/
+│   ├── login.php
+│   ├── dashboard.php
+│   ├── pre_register.php
+│   ├── current_visitors.php
+│   ├── reports.php
 │   └── ...
-├── public/                   # Publicly accessible files
-│   ├── dashboard.php        # Main dashboard
-│   ├── login.php            # Login page
-│   ├── logout.php           # Logout handler
-│   └── ...
-├── lib/                      # Third-party libraries
-│   ├── phpqrcode/           # QR code generation library
-│   └── ...
-├── uploads/                  # User uploads (git-ignored)
+├── config/
+│   ├── config.example.php
+│   └── config.php
+├── lib/
+│   ├── phpqrcode.php
+│   └── qrlib.php
+├── phpqrcode/                # QR code library
+├── uploads/
 │   ├── docs/
 │   ├── id/
 │   └── photos/
-├── assets/                   # Static assets
+├── assets/
+│   ├── bg/
 │   ├── css/
-│   ├── js/
 │   ├── logo/
 │   └── qrcodes/
-├── config/                   # Configuration files
-│   └── config.example.php   # Example configuration
-├── README.md                # This file
-├── LICENSE                  # License file
-└── .gitignore              # Git ignore rules
+├── README.md
+└── LICENSE
 ```
 
 ## Usage
