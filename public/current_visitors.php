@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../src/auth.php';
+require_role(['admin', 'gate_admin']);
 include '../config/config.php';
 include '../src/header.php';
 
@@ -79,7 +81,10 @@ $overstay_limit_hours = 1; // yaha value change karke 3, 4, etc. bhi kar sakte h
                 echo "</td>";
 
                 // Checkout action
-                echo "<td><a class='btn btn-danger' href='checkout.php?id=".$row['id']."' onclick=\"return confirm('Mark this visitor as checked-out?');\">Check-out</a></td>";
+                echo "<td><form method='post' action='checkout.php' onsubmit=\"return confirm('Mark this visitor as checked-out?');\">
+                    <input type='hidden' name='id' value='".(int)$row['id']."'>
+                    <input type='hidden' name='csrf_token' value='".vms_csrf_token()."'>
+                    <button class='btn btn-danger' type='submit'>Check-out</button></form></td>";
 
                 echo "</tr>";
             }

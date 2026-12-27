@@ -1,16 +1,18 @@
 <?php
-include '../config/config.php';
-
-if (!isset($_GET['id'])) {
-    die("Visitor ID missing");
+require_once __DIR__ . '/../src/auth.php';
+vms_require_post(['admin', 'gate_admin']);
+$id = vms_positive_id($_POST['id'] ?? null);
+$qr_text = 'VMS-' . $id . '-' . date('Ymd');
+try {
+    require __DIR__ . '/../config/config.php';
+    $stmt = $conn->prepare("UPDATE visitors SET qr_code_path = ? WHERE id = ? AND (qr_code_path IS NULL OR qr_code_path = '')");
+    $stmt->bind_param('si', $qr_text, $id);
+    if (!$stmt->execute()) throw new RuntimeException('Database operation failed.');
+    $changed = $stmt->affected_rows;
+    $stmt->close();
+    if ($changed !== 1) vms_abort(409, 'Visitor not found or QR pass already recorded.');
+} catch (Throwable $e) {
+    vms_abort(500, 'Unable to generate the QR pass.');
 }
-
-$id = (int) $_GET['id'];
-$qr_text = "VMS-" . $id . "-" . date('Ymd');
-
-// Just save QR text instead of image
-mysqli_query($conn, "UPDATE visitors SET qr_code_path='$qr_text' WHERE id=$id");
-
-header("Location: visitors_history.php");
+header('Location: visitors_history.php', true, 303);
 exit();
-?>

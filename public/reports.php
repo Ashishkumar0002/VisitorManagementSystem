@@ -1,26 +1,20 @@
 <?php
-include '../config/config.php';
-include '../src/header.php';
-include '../src/auth.php';
+require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/report_filters.php';
 require_role(['admin', 'office_admin']);
-
-// Date filter handle karna
-$from_date = isset($_GET['from_date']) ? $_GET['from_date'] : '';
-$to_date   = isset($_GET['to_date']) ? $_GET['to_date'] : '';
-
-$where = "1=1";
-
-if (!empty($from_date) && !empty($to_date)) {
-    $where = "DATE(in_time) BETWEEN '$from_date' AND '$to_date'";
-} elseif (!empty($from_date)) {
-    $where = "DATE(in_time) >= '$from_date'";
-} elseif (!empty($to_date)) {
-    $where = "DATE(in_time) <= '$to_date'";
+header('Cache-Control: no-store');
+try {
+    [$from_date, $to_date] = vms_report_range($_GET);
+} catch (InvalidArgumentException $e) {
+    vms_abort(400, $e->getMessage());
 }
-
-// Data fetch
-$sql = "SELECT * FROM visitors WHERE $where ORDER BY in_time DESC";
-$result = mysqli_query($conn, $sql);
+try {
+    require __DIR__ . '/../config/config.php';
+    $result = vms_report_result($conn, $from_date, $to_date);
+} catch (Throwable $e) {
+    vms_abort(500, 'Unable to load the report.');
+}
+require __DIR__ . '/../src/header.php';
 ?>
 
 <div class="card">
@@ -72,15 +66,15 @@ $result = mysqli_query($conn, $sql);
         if (mysqli_num_rows($result) > 0) {
             while($row = mysqli_fetch_assoc($result)) {
                 echo "<tr>";
-                echo "<td>".$row['id']."</td>";
-                echo "<td>".$row['name']."</td>";
-                echo "<td>".$row['mobile']."</td>";
-                echo "<td>".$row['purpose']."</td>";
-                echo "<td>".$row['person_to_meet']."</td>";
-                echo "<td>".$row['department']."</td>";
-                echo "<td>".$row['in_time']."</td>";
-                echo "<td>".$row['out_time']."</td>";
-                echo "<td>".$row['status']."</td>";
+                echo "<td>".htmlspecialchars((string)$row['id'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['name'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['mobile'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['purpose'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['person_to_meet'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['department'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['in_time'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['out_time'], ENT_QUOTES, 'UTF-8')."</td>";
+                echo "<td>".htmlspecialchars((string)$row['status'], ENT_QUOTES, 'UTF-8')."</td>";
                 echo "</tr>";
             }
         } else {

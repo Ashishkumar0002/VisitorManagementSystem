@@ -88,7 +88,14 @@ echo "</td>";
 if (!empty($row['qr_code_path'])) {
     echo $row['qr_code_path']; // shows VMS-3-20251209
 } else {
-    echo "<a class='btn btn-primary' href='generate_qr.php?id=".$row['id']."'>Generate QR</a>";
+    if (in_array($_SESSION['role'], ['admin', 'gate_admin'], true)) {
+        echo "<form method='post' action='generate_qr.php'>
+            <input type='hidden' name='id' value='".(int)$row['id']."'>
+            <input type='hidden' name='csrf_token' value='".vms_csrf_token()."'>
+            <button class='btn btn-primary' type='submit'>Generate QR</button></form>";
+    } else {
+        echo "N/A";
+    }
 }
 echo "</td>";
 

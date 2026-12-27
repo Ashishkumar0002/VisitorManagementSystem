@@ -1,13 +1,14 @@
 <?php
+require_once __DIR__ . '/../src/auth.php';
+require_role(['admin', 'gate_admin']);
 include '../config/config.php';
 include '../src/header.php';
-include '../src/auth.php';
-require_role(['admin', 'gate_admin']);
 ?>
 
 <div class="card">
     <h2>Add New Visitor</h2>
   <form action="save_visitor.php" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?php echo vms_csrf_token(); ?>">
 
         <label>Visitor Name:</label><br>
         <input type="text" name="name" required><br><br>
