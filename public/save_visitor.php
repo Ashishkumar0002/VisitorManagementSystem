@@ -1,61 +1,30 @@
 <?php
-include '../config/config.php';
-session_start();
+require_once __DIR__ . '/../src/auth.php';
+vms_require_post(['admin', 'gate_admin']);
 
-/*
- * Helper function: SMS notification (concept using API)
- * NOTE: Isme demo URL use kiya hai. Real SMS ke liye
- * SMS provider ka actual API URL + API KEY lagana padega.
- */
-function send_sms_notification($mobile, $name, $purpose, $person_to_meet) {
-    if (empty($mobile)) {
-        return;
-    }
-
-    // SMS message text
-    $message = "Dear $name, your visit for '$purpose' to meet '$person_to_meet' is registered.";
-    $encoded_message = urlencode($message);
-
-    // Demo API URL (replace with real provider URL)
-    $api_url = "https://sms-provider.com/api/send?"
-             . "to=" . $mobile
-             . "&msg=" . $encoded_message
-             . "&api_key=YOUR_API_KEY";
-
-    // HTTP request to SMS API (demo only)
-    @file_get_contents($api_url);
+$name = vms_post_text('name');
+$mobile = vms_post_text('mobile');
+$email = vms_post_text('email');
+$address = vms_post_text('address');
+$id_proof_type = vms_post_text('id_proof_type');
+$id_proof_number = vms_post_text('id_proof_number');
+$purpose = vms_post_text('purpose');
+$person_to_meet = vms_post_text('person_to_meet');
+$department = vms_post_text('department');
+if ($name === '' || $purpose === '' || $person_to_meet === ''
+    || ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false)) {
+    vms_abort(400, 'Complete the required visitor fields with valid values.');
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    // 1. Form se text data lena
-    $name           = mysqli_real_escape_string($conn, $_POST['name']);
-    $mobile         = mysqli_real_escape_string($conn, $_POST['mobile']);
-    $email          = mysqli_real_escape_string($conn, $_POST['email']);
-    $address        = mysqli_real_escape_string($conn, $_POST['address']);
-    $id_proof_type  = mysqli_real_escape_string($conn, $_POST['id_proof_type']);
-    $id_proof_number= mysqli_real_escape_string($conn, $_POST['id_proof_number']);
-    $purpose        = mysqli_real_escape_string($conn, $_POST['purpose']);
-    $person_to_meet = mysqli_real_escape_string($conn, $_POST['person_to_meet']);
-    $department     = mysqli_real_escape_string($conn, $_POST['department']);
-
-    // 1.5 Blacklist check (mobile number se)
-    if (!empty($mobile)) {
-        $blk_sql = "SELECT * FROM blacklist WHERE mobile = '$mobile' AND is_active = 1";
-        $blk_res = mysqli_query($conn, $blk_sql);
-
-        if (mysqli_num_rows($blk_res) > 0) {
-            // Agar blacklisted hai, to entry roko
-            echo "<div style='padding:20px; font-family:Arial;'>
-                    <h2 style='color:red;'>Entry Blocked</h2>
-                    <p>This visitor is <strong>blacklisted</strong>. New entry is not allowed.</p>
-                    <p>Mobile: <strong>$mobile</strong></p>
-                    <a href='add_visitor.php' style='display:inline-block; margin-top:10px; padding:8px 14px; background:#333; color:#fff; text-decoration:none; border-radius:4px;'>
-                        Go Back
-                    </a>
-                  </div>";
-            exit();
-        }
+try {
+    require __DIR__ . '/../config/config.php';
+    if ($mobile !== '') {
+        $stmt = $conn->prepare('SELECT 1 FROM blacklist WHERE mobile = ? AND is_active = 1 LIMIT 1');
+        $stmt->bind_param('s', $mobile);
+        if (!$stmt->execute()) throw new RuntimeException('Database operation failed.');
+        $blocked = $stmt->get_result()->num_rows > 0;
+        $stmt->close();
+        if ($blocked) vms_abort(403, 'This visitor is blacklisted.');
     }
 
     // 2. Photo, ID image & document ke path variables
@@ -107,54 +76,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 
-    // 7. Visitor ko database me insert karna
-    // Make sure visitors table me ye columns hon:
-    // name, mobile, email, address, id_proof_type, id_proof_number,
-    // purpose, person_to_meet, department, in_time, status,
-    // photo_path, id_image_path, document_path
-    $sql = "INSERT INTO visitors 
+    $stmt = $conn->prepare("INSERT INTO visitors
         (name, mobile, email, address, id_proof_type, id_proof_number,
          purpose, person_to_meet, department, in_time, status,
          photo_path, id_image_path, document_path)
-        VALUES 
-        ('$name', '$mobile', '$email', '$address', '$id_proof_type', '$id_proof_number',
-         '$purpose', '$person_to_meet', '$department', NOW(), 'IN',
-         '$photo_path', '$id_image_path', '$document_path')";
-
-    if (mysqli_query($conn, $sql)) {
-
-        // 8. EMAIL NOTIFICATION (agar email diya ho)
-        if (!empty($email)) {
-            $to = $email;
-            $subject = "Your Visit is Registered - Visitor Management System";
-            $message = "Dear $name,\n\n"
-                     . "Your visit to our college/university has been registered successfully.\n\n"
-                     . "Details:\n"
-                     . "Name: $name\n"
-                     . "Mobile: $mobile\n"
-                     . "Purpose: $purpose\n"
-                     . "Person to Meet: $person_to_meet\n"
-                     . "Department: $department\n\n"
-                     . "Thank you.\n"
-                     . "Visitor Management System";
-            $headers = "From: vms@university.com";
-
-            // Local XAMPP par mail() actual email na bhi bheje,
-            // lekin logic complete hai (viva ke liye important).
-            @mail($to, $subject, $message, $headers);
-        }
-
-        // 9. SMS NOTIFICATION (conceptual, API required)
-        send_sms_notification($mobile, $name, $purpose, $person_to_meet);
-
-        // 10. Work complete – dashboard par wapas
-        header("Location: dashboard.php");
-        exit();
-    } else {
-        echo "Error: " . mysqli_error($conn);
-    }
-
-} else {
-    echo "Invalid Request";
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), 'IN', ?, ?, ?)");
+    $stmt->bind_param('ssssssssssss', $name, $mobile, $email, $address,
+        $id_proof_type, $id_proof_number, $purpose, $person_to_meet,
+        $department, $photo_path, $id_image_path, $document_path);
+    if (!$stmt->execute()) throw new RuntimeException('Database operation failed.');
+    $stmt->close();
+} catch (Throwable $e) {
+    vms_abort(500, 'Unable to save the visitor.');
 }
-?>
+
+// Existing email notification is retained for an operator-configured local mail
+// transport. The demo SMS provider is disabled; no visitor details should be sent
+// to placeholder URLs.
+if ($email !== '') {
+    $subject = 'Your Visit is Registered - Visitor Management System';
+    $message = "Dear $name,\n\nYour visit has been registered successfully.\n"
+        . "Thank you.\nVisitor Management System";
+    @mail($email, $subject, $message, 'From: vms@university.com');
+}
+
+header('Location: dashboard.php', true, 303);
+exit();

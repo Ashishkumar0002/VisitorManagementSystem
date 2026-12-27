@@ -1,21 +1,18 @@
 <?php
-session_start();
-include '../config/config.php';
-include '../src/auth.php';
+require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/report_filters.php';
 require_role(['admin', 'office_admin']);
-
-// Date filter GET se lene (agar aaye ho to)
-$from_date = isset($_GET['from_date']) ? $_GET['from_date'] : '';
-$to_date   = isset($_GET['to_date']) ? $_GET['to_date'] : '';
-
-$where = "1=1";
-
-if (!empty($from_date) && !empty($to_date)) {
-    $where = "DATE(in_time) BETWEEN '$from_date' AND '$to_date'";
-} elseif (!empty($from_date)) {
-    $where = "DATE(in_time) >= '$from_date'";
-} elseif (!empty($to_date)) {
-    $where = "DATE(in_time) <= '$to_date'";
+header('Cache-Control: no-store');
+try {
+    [$from_date, $to_date] = vms_report_range($_GET);
+} catch (InvalidArgumentException $e) {
+    vms_abort(400, $e->getMessage());
+}
+try {
+    require __DIR__ . '/../config/config.php';
+    $result = vms_report_result($conn, $from_date, $to_date);
+} catch (Throwable $e) {
+    vms_abort(500, 'Unable to load the report.');
 }
 
 // Browser ko bol rahe: ye CSV file download karo
@@ -26,11 +23,7 @@ header('Content-Disposition: attachment; filename=visitors_report.csv');
 $output = fopen('php://output', 'w');
 
 // Header row
-fputcsv($output, ['ID', 'Name', 'Mobile', 'Purpose', 'Person to Meet', 'Department', 'In Time', 'Out Time', 'Status']);
-
-// Data rows
-$sql = "SELECT * FROM visitors WHERE $where ORDER BY in_time DESC";
-$result = mysqli_query($conn, $sql);
+fputcsv($output, ['ID', 'Name', 'Mobile', 'Purpose', 'Person to Meet', 'Department', 'In Time', 'Out Time', 'Status'], ',', '"', '');
 
 while ($row = mysqli_fetch_assoc($result)) {
     fputcsv($output, [
@@ -43,7 +36,7 @@ while ($row = mysqli_fetch_assoc($result)) {
         $row['in_time'],
         $row['out_time'],
         $row['status']
-    ]);
+    ], ',', '"', '');
 }
 
 fclose($output);

@@ -1,11 +1,10 @@
 <?php
-session_start();
-if (!isset($_SESSION['username'])) {
+require_once __DIR__ . '/auth.php';
+vms_start_session();
+if (!vms_is_authenticated()) {
     header("Location: ../public/login.php");
     exit();
 }
-
-include 'auth.php'; // role helper functions
 
 $role = $_SESSION['role'];
 ?>
@@ -44,7 +43,7 @@ $role = $_SESSION['role'];
             <!-- <a href="../public/hod_visitors.php">My Department Visitors</a> -->
         <?php endif; ?>
 
-        <a href="../public/logout.php">Logout (<?php echo $_SESSION['username']; ?>)</a>
+        <a href="../public/logout.php">Logout (<?php echo htmlspecialchars($_SESSION['username'], ENT_QUOTES, 'UTF-8'); ?>)</a>
     </div>
 </div>
 <div class="page-container">

@@ -1,38 +1,26 @@
 <?php
-include '../config/config.php';
-include '../src/header.php';
-include '../src/auth.php';
+require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/report_filters.php';
 require_role(['admin', 'office_admin']);
-
-// Date filter
-$from_date = isset($_GET['from_date']) ? $_GET['from_date'] : '';
-$to_date   = isset($_GET['to_date']) ? $_GET['to_date'] : '';
-
-$where = "1=1";
-
-if (!empty($from_date) && !empty($to_date)) {
-    $where = "DATE(in_time) BETWEEN '$from_date' AND '$to_date'";
-} elseif (!empty($from_date)) {
-    $where = "DATE(in_time) >= '$from_date'";
-} elseif (!empty($to_date)) {
-    $where = "DATE(in_time) <= '$to_date'";
+header('Cache-Control: no-store');
+try {
+    [$from_date, $to_date] = vms_report_range($_GET);
+} catch (InvalidArgumentException $e) {
+    vms_abort(400, $e->getMessage());
 }
-
-// Query: visitors per day
-$sql = "SELECT DATE(in_time) AS visit_date, COUNT(*) AS total
-        FROM visitors
-        WHERE $where
-        GROUP BY DATE(in_time)
-        ORDER BY visit_date";
-$result = mysqli_query($conn, $sql);
-
+try {
+    require __DIR__ . '/../config/config.php';
+    $result = vms_report_result($conn, $from_date, $to_date, true);
+} catch (Throwable $e) {
+    vms_abort(500, 'Unable to load the report.');
+}
 $dates = [];
 $counts = [];
-
-while ($row = mysqli_fetch_assoc($result)) {
+while ($row = $result->fetch_assoc()) {
     $dates[] = $row['visit_date'];
     $counts[] = (int)$row['total'];
 }
+require __DIR__ . '/../src/header.php';
 ?>
 
 <div class="card">
