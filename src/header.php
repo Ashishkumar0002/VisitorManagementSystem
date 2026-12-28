@@ -29,6 +29,10 @@ $role = $_SESSION['role'];
             <a href="../public/current_visitors.php">Current Visitors</a>
         <?php endif; ?>
 
+        <?php if (in_array($role, ['admin', 'office_admin', 'gate_admin'], true)): ?>
+            <a href="../public/pre_reg_list.php">Pre-Registrations</a>
+        <?php endif; ?>
+
         <!-- History sab dekh sakte hain -->
         <a href="../public/visitors_history.php">All Visitors</a>
 

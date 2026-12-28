@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../src/auth.php';
 require_once __DIR__ . '/../src/report_filters.php';
+require_once __DIR__ . '/../src/csv_safety.php';
 require_role(['admin', 'office_admin']);
 header('Cache-Control: no-store');
 try {
@@ -27,15 +28,15 @@ fputcsv($output, ['ID', 'Name', 'Mobile', 'Purpose', 'Person to Meet', 'Departme
 
 while ($row = mysqli_fetch_assoc($result)) {
     fputcsv($output, [
-        $row['id'],
-        $row['name'],
-        $row['mobile'],
-        $row['purpose'],
-        $row['person_to_meet'],
-        $row['department'],
-        $row['in_time'],
-        $row['out_time'],
-        $row['status']
+        (int)$row['id'],
+        vms_csv_cell($row['name']),
+        vms_csv_cell($row['mobile']),
+        vms_csv_cell($row['purpose']),
+        vms_csv_cell($row['person_to_meet']),
+        vms_csv_cell($row['department']),
+        vms_csv_cell($row['in_time']),
+        vms_csv_cell($row['out_time']),
+        vms_csv_cell($row['status'])
     ], ',', '"', '');
 }
 

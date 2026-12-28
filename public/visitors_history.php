@@ -1,7 +1,22 @@
 <?php
+require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/private_uploads.php';
+require_role(['admin', 'office_admin', 'gate_admin', 'hod']);
+header('Cache-Control: no-store');
 include '../config/config.php';
 include '../src/header.php';
 
+function vms_history_escape($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+function vms_history_upload_link($row, $column, $type, $label) {
+    if (!in_array($_SESSION['role'], ['admin', 'gate_admin'], true)) return 'N/A';
+    if (vms_private_upload_name($row[$column] ?? null) === null) {
+        return empty($row[$column]) ? 'N/A' : 'Legacy file unavailable pending migration';
+    }
+    return '<a href="download_visitor_file.php?id=' . (int)$row['id'] .
+        '&amp;type=' . $type . '">' . $label . '</a>';
+}
 $search = "";
 $where = "1=1";
 
@@ -28,7 +43,7 @@ if (isset($_GET['search']) && $_GET['search'] != "") {
             <th>ID</th>
             <th>Name</th>
             <th>Mobile</th>
-            <th>Photo</th><
+            <th>Photo</th>
             <th>ID Proof</th>
             <th>Purpose</th>
             <th>Person to Meet</th>
@@ -47,46 +62,23 @@ if (isset($_GET['search']) && $_GET['search'] != "") {
         if (mysqli_num_rows($result) > 0) {
             while($row = mysqli_fetch_assoc($result)) {
                 echo "<tr>";
-                echo "<td>".$row['id']."</td>";
-                echo "<td>".$row['name']."</td>";
-                echo "<td>".$row['mobile']."</td>";
-                // Photo column
-echo "<td>";
-if (!empty($row['photo_path'])) {
-    echo "<a href='".$row['photo_path']."' target='_blank'>View Photo</a>";
-} else {
-    echo "N/A";
-}
-echo "</td>";
-
-// ID image column
-echo "<td>";
-if (!empty($row['id_image_path'])) {
-    echo "<a href='".$row['id_image_path']."' target='_blank'>View ID</a>";
-} else {
-    echo "N/A";
-}
-echo "</td>";
-
-                echo "<td>".$row['purpose']."</td>";
-                echo "<td>".$row['person_to_meet']."</td>";
-                echo "<td>".$row['department']."</td>";
-                echo "<td>".$row['in_time']."</td>";
-                echo "<td>".$row['out_time']."</td>";
-                echo "<td>".$row['status']."</td>";
-// Document column
-echo "<td>";
-if (!empty($row['document_path'])) {
-    echo "<a href='".$row['document_path']."' target='_blank'>View Doc</a>";
-} else {
-    echo "N/A";
-}
-echo "</td>";
+                echo "<td>".vms_history_escape($row['id'])."</td>";
+                echo "<td>".vms_history_escape($row['name'])."</td>";
+                echo "<td>".vms_history_escape($row['mobile'])."</td>";
+                echo '<td>' . vms_history_upload_link($row, 'photo_path', 'photo', 'Download photo') . '</td>';
+                echo '<td>' . vms_history_upload_link($row, 'id_image_path', 'id', 'Download ID') . '</td>';
+                echo "<td>".vms_history_escape($row['purpose'])."</td>";
+                echo "<td>".vms_history_escape($row['person_to_meet'])."</td>";
+                echo "<td>".vms_history_escape($row['department'])."</td>";
+                echo "<td>".vms_history_escape($row['in_time'])."</td>";
+                echo "<td>".vms_history_escape($row['out_time'])."</td>";
+                echo "<td>".vms_history_escape($row['status'])."</td>";
+                echo '<td>' . vms_history_upload_link($row, 'document_path', 'document', 'Download document') . '</td>';
 
                 // QR Pass column
               echo "<td>";
 if (!empty($row['qr_code_path'])) {
-    echo $row['qr_code_path']; // shows VMS-3-20251209
+    echo vms_history_escape($row['qr_code_path']); // shows VMS-3-20251209
 } else {
     if (in_array($_SESSION['role'], ['admin', 'gate_admin'], true)) {
         echo "<form method='post' action='generate_qr.php'>
@@ -97,14 +89,10 @@ if (!empty($row['qr_code_path'])) {
         echo "N/A";
     }
 }
-echo "</td>";
-
-  
-
-        
+echo "</td></tr>";
             }
         } else {
-            echo "<tr><td colspan='10'>No visitors found</td></tr>";
+            echo "<tr><td colspan='13'>No visitors found</td></tr>";
         }
         ?>
     </table>
