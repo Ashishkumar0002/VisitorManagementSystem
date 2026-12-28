@@ -11,3 +11,7 @@
 !/uploads/id/tmp
 !/uploads/photos/tmp
 !/assets/qrcodes/tmp
+
+# Legacy relative paths created by prior versions (deny rules remain tracked)
+/public/uploads/*
+!/public/uploads/.htaccess

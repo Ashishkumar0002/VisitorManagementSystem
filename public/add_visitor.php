@@ -8,6 +8,7 @@ include '../src/header.php';
 <div class="card">
     <h2>Add New Visitor</h2>
   <form action="save_visitor.php" method="post" enctype="multipart/form-data">
+        <p>Optional uploads: JPEG/PNG photos and IDs; JPEG/PNG/PDF documents. Maximum 5 MB per file.</p>
         <input type="hidden" name="csrf_token" value="<?php echo vms_csrf_token(); ?>">
 
         <label>Visitor Name:</label><br>
@@ -23,20 +24,20 @@ include '../src/header.php';
         <input type="text" name="address"><br><br>
 
         <label>Visitor Photo:</label><br>
-<input type="file" name="photo"><br><br>
+<input type="file" name="photo" accept="image/jpeg,image/png"><br><br>
 
 
         <label>ID Proof Type:</label><br>
         <input type="text" name="id_proof_type" placeholder="Aadhar, DL, etc."><br><br>
 
         <label>ID Proof Image:</label><br>
-<input type="file" name="id_image"><br><br>
+<input type="file" name="id_image" accept="image/jpeg,image/png"><br><br>
 
         <label>ID Proof Number:</label><br>
         <input type="text" name="id_proof_number"><br><br>
 
         <label>Visitor Document (Permission Letter / PDF / etc.):</label><br>
-<input type="file" name="visitor_doc"><br><br>
+<input type="file" name="visitor_doc" accept="image/jpeg,image/png,application/pdf"><br><br>
 
 
         <label>Purpose of Visit:</label><br>

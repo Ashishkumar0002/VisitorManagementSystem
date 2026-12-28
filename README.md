@@ -15,7 +15,7 @@ A comprehensive PHP-based Visitor Management System designed to manage visitor r
 
 ## System Requirements
 
-- PHP 7.0 or higher
+- PHP 7.4 or higher (with mysqli/mysqlnd and Fileinfo; current supported PHP recommended)
 - MySQL 5.7 or higher
 - Apache/XAMPP with mod_rewrite enabled
 - GD library for image/QR code generation
@@ -44,11 +44,8 @@ A comprehensive PHP-based Visitor Management System designed to manage visitor r
      ```
 
 4. **Directory Permissions**
-   - Ensure `uploads/` directory is writable:
-     ```bash
-     chmod 755 uploads/
-     chmod 755 assets/qrcodes/
-     ```
+   - Configure persistent private upload storage as described in [the rollout notes](docs/visitor-security-migration.md). Do not make legacy visitor uploads public.
+   - Keep the existing `assets/qrcodes/` directory writable by the application when needed for the QR workflow.
 
 5. **Access the Application**
    - Open your browser and navigate to: `http://localhost/VMS/public/login.php`
@@ -95,8 +92,9 @@ VMS/
 ### Visitor Registration
 1. Navigate to **Pre-Register** page
 2. Fill in visitor details
-3. Submit form
-4. System generates unique visitor ID and QR code
+3. Submit form and wait for admin or office approval
+4. Admin or gate staff check in on the scheduled date after actual arrival
+5. Generate a QR pass from visitor history when needed
 
 ### Check-in/Check-out
 1. Scan QR code or enter visitor ID
@@ -109,6 +107,8 @@ VMS/
 3. Export data to CSV if needed
 
 ## Security Notes
+
+Review [the private upload and pre-registration migration instructions](docs/visitor-security-migration.md) before deployment. The database migration is not run automatically.
 
 - Never commit `config.php` with sensitive credentials
 - Always use `config.example.php` as template
