@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/qr_pass.php';
 require_role(['admin', 'gate_admin']);
 include '../config/config.php';
 include '../src/header.php';
@@ -25,7 +26,7 @@ $overstay_limit_hours = 1; // yaha value change karke 3, 4, etc. bhi kar sakte h
             <th>Person to Meet</th>
             <th>In Time</th>
             <th>Duration Inside</th>
-            <th>Pass ID</th>
+            <th>Pass ID / QR</th>
             <th>Action</th>
         </tr>
         <?php
@@ -71,10 +72,10 @@ $overstay_limit_hours = 1; // yaha value change karke 3, 4, etc. bhi kar sakte h
                 }
                 echo "</td>";
 
-                // Pass ID column (agar QR code path hai)
+                // Pass ID / QR column (agar QR code path hai)
                 echo "<td>";
                 if (!empty($row['qr_code_path'])) {
-                    echo htmlspecialchars((string)$row['qr_code_path'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    echo vms_qr_pass_markup($row);
                 } else {
                     echo "N/A";
                 }
