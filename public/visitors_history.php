@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/auth.php';
+require_once __DIR__ . '/../src/qr_pass.php';
 require_once __DIR__ . '/../src/private_uploads.php';
 require_role(['admin', 'office_admin', 'gate_admin', 'hod']);
 header('Cache-Control: no-store');
@@ -52,7 +53,7 @@ if (isset($_GET['search']) && $_GET['search'] != "") {
             <th>Out Time</th>
             <th>Status</th>
             <th>Document</th>
-            <th>Pass ID</th>
+            <th>Pass ID / QR</th>
 
         </tr>
         <?php
@@ -78,13 +79,13 @@ if (isset($_GET['search']) && $_GET['search'] != "") {
                 // Pass ID column
               echo "<td>";
 if (!empty($row['qr_code_path'])) {
-    echo vms_history_escape($row['qr_code_path']); // text identifier, not an image path
+    echo vms_qr_pass_markup($row);
 } else {
     if (in_array($_SESSION['role'], ['admin', 'gate_admin'], true)) {
         echo "<form method='post' action='generate_qr.php'>
             <input type='hidden' name='id' value='".(int)$row['id']."'>
             <input type='hidden' name='csrf_token' value='".vms_csrf_token()."'>
-            <button class='btn btn-primary' type='submit'>Generate Pass ID</button></form>";
+            <button class='btn btn-primary' type='submit'>Generate Pass ID &amp; QR</button></form>";
     } else {
         echo "N/A";
     }
