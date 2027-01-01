@@ -26,7 +26,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = [
-    "src/auth.php", "src/header.php", "src/private_uploads.php",
+    "src/auth.php", "src/header.php", "src/private_uploads.php", "src/qr_pass.php",
     "src/pre_registration.php", "src/report_filters.php", "src/csv_safety.php",
     "public/save_visitor.php", "public/add_visitor.php", "public/pre_reg_list.php",
     "public/download_visitor_file.php", "public/visitors_history.php", "public/export_csv.php",
