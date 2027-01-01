@@ -25,7 +25,7 @@ $overstay_limit_hours = 1; // yaha value change karke 3, 4, etc. bhi kar sakte h
             <th>Person to Meet</th>
             <th>In Time</th>
             <th>Duration Inside</th>
-            <th>QR Pass</th>
+            <th>Pass ID</th>
             <th>Action</th>
         </tr>
         <?php
@@ -71,10 +71,10 @@ $overstay_limit_hours = 1; // yaha value change karke 3, 4, etc. bhi kar sakte h
                 }
                 echo "</td>";
 
-                // QR Pass column (agar QR code path hai)
+                // Pass ID column (agar QR code path hai)
                 echo "<td>";
                 if (!empty($row['qr_code_path'])) {
-                    echo "<img src='".$row['qr_code_path']."' alt='QR Code' height='50'>";
+                    echo htmlspecialchars((string)$row['qr_code_path'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                 } else {
                     echo "N/A";
                 }
