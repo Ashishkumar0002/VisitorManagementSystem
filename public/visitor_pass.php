@@ -1,8 +1,3 @@
 <?php
-
-
-if (!empty($row['qr_code_path'])) {
-    echo htmlspecialchars((string)$row['qr_code_path'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-?>
+require_once __DIR__ . '/../src/qr_pass.php';
+if (isset($row) && !empty($row['qr_code_path'])) echo vms_qr_pass_markup($row);
