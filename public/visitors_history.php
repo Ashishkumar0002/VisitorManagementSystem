@@ -52,7 +52,7 @@ if (isset($_GET['search']) && $_GET['search'] != "") {
             <th>Out Time</th>
             <th>Status</th>
             <th>Document</th>
-            <th>QR Pass</th>
+            <th>Pass ID</th>
 
         </tr>
         <?php
@@ -75,16 +75,16 @@ if (isset($_GET['search']) && $_GET['search'] != "") {
                 echo "<td>".vms_history_escape($row['status'])."</td>";
                 echo '<td>' . vms_history_upload_link($row, 'document_path', 'document', 'Download document') . '</td>';
 
-                // QR Pass column
+                // Pass ID column
               echo "<td>";
 if (!empty($row['qr_code_path'])) {
-    echo vms_history_escape($row['qr_code_path']); // shows VMS-3-20251209
+    echo vms_history_escape($row['qr_code_path']); // text identifier, not an image path
 } else {
     if (in_array($_SESSION['role'], ['admin', 'gate_admin'], true)) {
         echo "<form method='post' action='generate_qr.php'>
             <input type='hidden' name='id' value='".(int)$row['id']."'>
             <input type='hidden' name='csrf_token' value='".vms_csrf_token()."'>
-            <button class='btn btn-primary' type='submit'>Generate QR</button></form>";
+            <button class='btn btn-primary' type='submit'>Generate Pass ID</button></form>";
     } else {
         echo "N/A";
     }
